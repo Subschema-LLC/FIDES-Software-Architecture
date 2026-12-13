@@ -7,7 +7,8 @@ repository's guide: its checker enforces it.
 
 1. Only the owner changes its data. Others call its actions.
 2. Entities import only their own folder. Refer to other entities by id.
-3. One use case per feature folder. Features never import each other.
+3. One use case per feature folder. Features never import each other. A
+   piece many pages use (tabs, table controls) is a feature like any other.
 4. The core (entities, features, shared) never touches the database, files,
    network, environment or clock.
 5. Dependencies point inward. Only wiring imports integrations.
@@ -21,12 +22,15 @@ repository's guide: its checker enforces it.
    never holds configuration.
 10. Views only display values their feature shaped. Escaped by default.
 11. Pages compose features: a folder per page in delivery. A form belongs to
-    the feature that handles it. A feature view never renders another's. CSS
-    and JS sit with the layout, feature or page, never inline.
+    the feature that handles it. A feature view never renders another's; it
+    gets one as a slot, or carries a hook (`data-dialog`) another documents.
+    CSS and JS sit with the layout (or `_layout/`), feature or page, loaded
+    in that order, never inline. A page tweaks a feature only through the
+    custom properties or modifier classes it exposes, never by overriding.
 12. At most `zone/owner/file` deep (pages: `delivery/<door>/<page>/file`;
     grouped features: `features/<group>/<use_case>/file`, all or none, no code
-    in a group). Lines up to 100 characters. One casing (snake_case or
-    PascalCase) everywhere.
+    in a group; a feature no area owns sits beside the groups). Lines up to
+    100 characters. One casing (snake_case or PascalCase) everywhere.
 13. Files: aim for 200 code lines, never past 300 (blank lines and comments
     do not count). Past 200, split out any concept you can name. Keep a file
     whole only if one name covers all of it and a split would leave `part1`,
@@ -45,8 +49,9 @@ repository's guide: its checker enforces it.
   is not.
 - One word per concept, spelled the same in folders, classes, methods,
   routes and tests.
-- Features are verb phrases (IssueInvoice), entities plain nouns (Invoice),
-  and a method that answers yes or no is a question (isOverdue).
+- Features are verb phrases (IssueInvoice), or the name of the piece people
+  see for one many pages use (Tabs); entities are plain nouns (Invoice), and
+  a method that answers yes or no is a question (isOverdue).
 - No empty words: Manager, Helper, Utils, Handler, Processor, Data, Info,
   Misc. "And" in a name means two jobs: split the unit.
 - Tests are named as the rule they check (invoice_total_includes_tax).

@@ -4,6 +4,20 @@
 
 ### Rules
 
+- **Rule 4, features,** says a piece many pages use (tabs, a table's
+  column, sort and filter controls, dialogs, record pickers) is a feature
+  like any other: one folder in `features/` with its CSS, JS, templates and
+  any code, named for what people see. A feature is a feature; a reader
+  finds it by its name, not by whether it talks to the database. In a
+  grouped project, a feature no single area owns sits beside the groups.
+  Found in a production app that kept these pieces loose in
+  `delivery/web/`, beside the frame's files, with no owner.
+- **Rule 14, pages compose features.** A view may carry a class or data
+  attribute another feature documents (`data-dialog`) for that feature's
+  script to enhance; such a feature loads on every page, right after the
+  layout. A page never overrides a feature it places: it tweaks one
+  only through the custom properties, modifier classes or data attributes
+  that feature exposes, so a feature's look stays in one place.
 - **Rule 16, small and shallow,** allows feature groups:
   `features/<group>/<use_case>/file`. A group is named for the area people
   look for (usually a screen or menu entry), holds no code, and leaves the use
@@ -45,6 +59,18 @@
 
 ### Docs
 
+- `structure.md`: `_layout/` is described as the global layout: the frame,
+  the base look of plain elements, partials every page uses, and a design
+  system's tokens and theme if the app has one. It stays optional for a
+  small app. The renderer may sit inside it or stay beside the routes. A
+  short note says where a design system fits: its tokens belong to the
+  global layout, and everything else draws with them.
+- `structure.md`: every screen reached by an address is a page; glossary
+  entries for page tweak and global layout. The naming rule in
+  `agents/fides-rules.md` names a feature many pages use for the piece
+  people see (Tabs). `ai.md`, `migrating.md` and `README.md` follow.
+- The example checkers do not know about `_layout/` or features many pages
+  use; the examples have neither.
 - `structure.md`: an optional `_layout/` folder that groups the frame (the
   layout, its global CSS and JS, the renderer, and helpers several pages use)
   when the root of `delivery/web/` gets crowded. It is an idea, not a rule:

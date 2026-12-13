@@ -60,6 +60,8 @@ This app follows FIDES. Run `<check command>` before you finish.
 - A new way the world reaches the app   -> src/delivery/
 - A new web page                        -> src/delivery/web/<page>/
 - CSS or JS for a feature, page, frame  -> the feature folder, page folder, or layout
+- A piece many pages use (tabs, dialog) -> a feature in src/features/<name>/
+- A page's tweak to a feature it places -> the page's CSS, through what the feature exposes
 - A new way the app reaches the world   -> src/integrations/, behind a contract
 - A contract no single entity owns      -> src/shared/
 - A read across two entities or more    -> a read model in src/shared/<name>/

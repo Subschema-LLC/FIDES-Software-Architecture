@@ -24,8 +24,8 @@ one place, and enforces a short list of rules with an automated check.
 ## The idea in one minute
 
 - **One concept, one place.** A use case lives in one folder: its logic, its
-  views, its CSS and JS. A page in delivery places those views; it does not
-  own them.
+  views, its CSS and JS. So does an interface piece many pages use, like tabs.
+  A page in delivery places those views; it does not own them.
 - **One owner.** Every piece of data has exactly one owner, and only the owner
   changes it.
 - **Dependencies point inward,** toward the rules that are true everywhere.
@@ -42,7 +42,7 @@ five minutes, and you can come back after six months and find your way.
 
 | Zone | Holds | Example |
 |---|---|---|
-| **F**eatures | one use case per folder, with its view and assets | `features/enroll/` |
+| **F**eatures | one use case, or one piece many pages use, per folder, with its view and assets | `features/enroll/`, `features/tabs/` |
 | **I**ntegrations | how the app reaches the world: database, email, clock | `integrations/database/` |
 | **D**elivery | how the world reaches the app: web, API, CLI, worker | `delivery/web/` |
 | **E**ntities | the rules that are true everywhere | `entities/course/` |
@@ -73,11 +73,12 @@ src/
   features/
     enroll/          # the use case, its view, its feature-specific CSS and JS
     transfer/
+    tabs/            # a feature many pages use: its view, CSS and JS
   integrations/
     database/        # fulfills the store contracts
     email/
   delivery/
-    web/             # layout (with global CSS and JS), routes, and one folder per page
+    web/             # routes, the global layout (or _layout/), one folder per page
       courses/       # page code, page template, and page-specific CSS and JS
     cli/  worker/
     wiring           # the only file that knows integrations exist

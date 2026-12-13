@@ -67,7 +67,12 @@ rules load in.
 - **Move each rule and script to the owner of its markup.** A feature's view
   gets the feature-specific `.css` and `.js`. The page folder gets the
   page-specific `.css` and `.js`. Global styles and scripts for the frame, or
-  matched on many pages by shared markup, stay in the layout.
+  matched on many pages by shared markup, stay in the layout. A component
+  with its own markup and script that many pages use (tabs, a dialog, a
+  table's filters) becomes a feature: its own folder in features.
+- **Turn page overrides into tweaks.** A page rule that restyles a feature's
+  own selectors becomes a custom property or modifier class the feature
+  exposes, set by the page.
 - **Watch the cascade.** Feature files load after the layout. A rule that used
   to come earlier and lose can now come later and win. In the production app,
   a rule for bulk actions moved into a feature file and started overriding the
