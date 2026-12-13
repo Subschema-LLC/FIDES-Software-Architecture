@@ -26,7 +26,8 @@ identity (an id or key), never by holding them.
 ### Features
 
 One use case per folder, named as an action: `enroll`, `transfer`,
-`list_courses`. The folder holds the use case, plus its views and any
+`list_courses`. A feature many pages use is named for the piece people see
+(`tabs`). The folder holds the use case, plus its views and any
 feature-specific CSS and JS if it shows anything. The use case reads top to
 bottom. A feature with a view also shapes the plain values that view prints.
 
@@ -36,6 +37,10 @@ student cannot enroll") live here, because neither entity owns them.
 
 Some features react to messages instead of to people
 (`send_enrollment_confirmation` reacts to `StudentEnrolled`).
+
+Some features are used across the whole app, like tabs or a table's filters.
+They are features like any other ([features many pages
+use](#features-many-pages-use)).
 
 #### Feature groups
 
@@ -66,6 +71,69 @@ features/
   area starts using some of its features.
 - **Entities, shared and integrations do not group.** They stay at
   `zone/owner/file`; an entity is already one concept.
+- **A feature no single area owns** (tabs, a table's controls) sits beside
+  the groups at the top of `features/`, and does not count toward "all or
+  nothing" ([features many pages use](#features-many-pages-use)).
+
+#### Features many pages use
+
+A feature is a feature. Some are used on one screen; some, like tabs, the
+column, sort and filter controls on every list, dialogs or searchable record
+pickers, are used across the whole app. They follow the same rules and the
+same shape: one folder in features holding everything the piece needs, its
+CSS, JS, templates and, where it needs any, code. Whoever changes how tabs
+behave opens one folder.
+
+```
+features/
+  enroll/                 # a feature used on one screen
+  tabs/
+    tabs.css              # how a tab bar looks
+    tabs.js               # what it does when the tabs don't fit
+  table_controls/
+    table_controls        # builds the plain values its template prints
+    table_controls_view   # the column, sort and filter buttons
+    table_controls.css
+    table_controls.js
+  dialogs/
+    dialogs.css
+    dialogs.js            # opens any section marked as a dialog
+```
+
+- **Name it so a reader finds it.** Whether a feature talks to the database
+  does not matter to the reader; its name does. Name a feature for what a
+  person does or sees: an action for something they do (`enroll`,
+  `list_people`), the name of the piece for something they see on many
+  pages (`tabs`, `table_controls`, `dialogs`). Someone who sees tabs on a
+  screen should guess `features/tabs/` without looking.
+- **In a grouped project,** a feature that no single area owns sits at the
+  top of `features/`, beside the groups, at `features/<feature>/file`.
+- **No business rules in the piece.** "Only staff see the Archive tab" is a
+  rule; it lives in the feature that shapes the tabs, and the tabs feature
+  draws the tabs it is given.
+- **Still pure.** Rule 6 holds: no database, files, network, environment or
+  clock. Its code builds plain values, and delivery's renderer draws its
+  template, as it draws any feature view.
+- **Still never imported by another feature** (rule 5). The page uses it.
+
+**How it reaches a page.** Three ways, each with one owner:
+
+1. **The page places it.** A page template includes its template, as it
+   places any feature view (page tabs under a page's header).
+2. **The page hands it in as a slot.** The page builds it from values
+   another feature shaped and passes the ready HTML into that feature's view,
+   which prints it where it belongs (the table controls in a list's heading
+   row). A feature view never includes another feature's template itself.
+3. **A view carries its hook.** A feature may document a class name or a
+   data attribute (`data-dialog`, `data-pick`). Any view may put that hook on
+   its own markup, and the feature's script enhances it. Carrying a
+   documented hook is not rendering another feature's view. The page still
+   works, in a plainer form, without the script.
+
+**Its assets.** A feature drawn from its own template loads its CSS and JS
+when that template renders, like any feature. A feature that works through
+hooks any view may carry loads on every page, right after the layout,
+because no render tells the renderer it is there.
 
 ### Shared
 
@@ -136,6 +204,8 @@ wiring file binds every contract to its integration
 
 Each page in web delivery gets its own folder in `delivery/web/<page>/`. The
 page is the unit of web delivery, the way a use case is the unit of features.
+Every screen a person reaches by its address is a page: there is no other kind
+of web view at that level, and no page overrides another or a feature.
 
 ```
 delivery/web/
@@ -178,26 +248,39 @@ How a page is put together:
 - **One-button actions can sit in any view.** A button that posts nothing but
   an id (mark done, delete) has no fields for a feature to own. A slot per
   button would cost more than it saves.
-- **Three levels of CSS and JS: global in layout, feature-specific in
-  features, page-specific in page folders.**
-  - **Layout (`delivery/web/layout.css`, `layout.js`)** holds global styles
-    and scripts for the outer frame (navigation, flash messages, shared page
-    shell) that every page uses.
+- **Three owners of CSS and JS: the global layout, features, and page
+  folders.**
+  - **Layout (`delivery/web/layout.css`, `layout.js`, or `_layout/`)** holds
+    global styles and scripts for the outer frame (navigation, flash
+    messages, shared page shell) and the base look of plain elements every
+    page uses.
   - **Features (`features/<feature>/<feature>.css`, `<feature>.js`)** hold
     feature-specific styles and scripts for the markup and interactions that
-    feature's views own. They travel with the feature wherever its view is
-    placed.
+    feature's views own, including pieces many pages use, such as tabs. They
+    travel with the feature wherever its view is placed.
   - **Page folders (`delivery/web/<page>/<page>.css`, `<page>.js`)** hold
     page-specific styles and scripts: CSS for markup the page template prints
     itself, and JS that belongs to that page alone or coordinates between the
     features placed on it. If a style rule or script targets one feature's own
     markup or behavior, it belongs in that feature's folder so any page that
     places the feature gets it too.
+- **A page tweaks, it does not override.** A page may need a feature to
+  look a little different in its context: tabs that sit tighter under a short
+  header, a dialog that is wider for a long form. The page's CSS changes only
+  what the feature exposes for that: a custom property the feature reads
+  with a default (`--tabs-gap`), or a modifier class or data attribute it
+  documents (`is-compact`). The page never restyles the feature's own
+  selectors, because then the feature's look lives in two places and a
+  change to it breaks pages nobody opened. When a second page wants the same
+  tweak, it becomes a variant the feature owns.
 - **Assets load with their views, in render order.** A feature's CSS and JS
   load automatically when one of its views renders on the page: the layout's
-  global assets first, then each feature's in the order the features first
-  rendered, then the page folder's own assets last. Delivery never keeps a
-  hand-written list of which page needs which feature stylesheet or script, so
+  global assets first, then any feature that loads on every page (see
+  [features many pages use](#features-many-pages-use)), then each other
+  feature's in the order the features first rendered, then the page
+  folder's own assets last, so a page tweak comes after what it tweaks.
+  Delivery never keeps a hand-written list of which page needs which feature
+  stylesheet or script, so
   a feature cannot appear without its styling or behavior, and page-specific
   assets always load after the features they arrange.
 
@@ -215,22 +298,24 @@ The cost is honest: a screen is now two places, its page folder and the
 features it shows. In exchange, each part of the screen is found by asking
 who handles it, and nothing on the page is owned twice.
 
-##### Optional: group the frame in `_layout/`
+##### The global layout in `_layout/`
 
 The tree above keeps the layout, its global CSS and JS, and the renderer
-loose at the root of `delivery/web/`. That is the default, not a rule. When
-those files start to crowd the page folders, or the frame picks up helpers
-that several pages use, you can move them into one folder that stands apart
-from the pages:
+loose at the root of `delivery/web/`. That suits a small app. Once the frame
+grows (a theme, the base look of tables and forms, partials many pages share)
+or the app has features many pages use, move the global layout into one
+folder that stands apart from the pages:
 
 ```
 delivery/web/
   routes              # stays at the root: paths to pages
+  renderer            # may stay here or move into _layout/
   _layout/
     layout            # the outer frame every page sits in
     layout.css        # global styles for the frame
     layout.js         # global scripts for the frame
-    renderer          # escapes by default, loads layout, feature and page assets
+    components.css    # the base look of plain elements: panels, tables, fields
+    theme.css         # the design system's tokens, if the app has one
     flash             # the flash message the frame prints on every page
   board/
     ...
@@ -238,16 +323,28 @@ delivery/web/
 
 The underscore marks the folder as not a page and, in most editors, sorts it
 above the page folders. Use the project's casing (`_layout/` or `_Layout/`).
-The folder keeps the layout's job and nothing more:
+`_layout/` is the global layout and nothing more:
 
 - **Presentation only.** Delivery holds no business rules, and neither does
   `_layout/`.
-- **More than one page uses it.** A helper or style for one page stays in
-  that page's folder, and a rule for one feature's markup stays in that
-  feature.
+- **Every page uses it.** A helper or style for one page stays in that page's
+  folder, and a rule for one feature's markup stays in that feature.
+- **The base look, not the pieces.** `_layout/` styles plain HTML that any
+  view prints (a panel, a table, a field), so feature views stay plain. A
+  piece with its own markup and behavior that many pages use, such as tabs
+  or a dialog, is a [feature](#features-many-pages-use), not part of the
+  layout.
 - **Tell the checker.** A checker that treats every folder in
   `delivery/web/` as a page must skip `_layout/`, and the renderer must load
   the frame from its new path.
+
+**Where a design system fits.** If the app draws with a design system, its
+tokens (CSS custom properties for color, spacing, type, such as `--ui-*`)
+and the theme that sets them belong to the global layout, and load first.
+Features and pages draw with those tokens and never set them. A feature
+that offers page tweaks exposes its own custom properties, with defaults
+taken from the tokens. FIDES and the design system stay separate: FIDES says
+where a style lives, the design system says what it looks like.
 
 ### Outside `src/`
 
@@ -387,6 +484,8 @@ Spread has a vertical side too:
 | Page | One screen of a web delivery, in its own folder in delivery: page code, a page template, and any page-specific CSS and JS |
 | Page template | The template that lays out a page and places feature views on it |
 | Slot | Ready-made HTML a page hands into a feature view, such as another feature's form |
+| Page tweak | A page's own CSS adjusting a feature placed on it, only through the custom properties, modifier classes or data attributes that feature exposes |
+| Global layout | The outer frame every page sits in, with its global CSS and JS and the base look of plain elements; in `delivery/web/`, or grouped in `_layout/` |
 | Read row | A small typed, read-only record a store returns for lists and screens |
 | Read model | A read-only query contract in shared for data that spans two entities or more, with its typed rows, fulfilled by an integration |
 | Settings | An owner's tunable values, declared in code with defaults and rules |

@@ -33,7 +33,12 @@ never by one entity holding another. **(checkable)**
 **4. One use case per feature folder,** named as an action and readable top to
 bottom. Its views and feature-specific CSS and JS sit beside it, including any
 form whose submission it handles. Rules that involve two entities live here,
-because neither entity owns them.
+because neither entity owns them. A piece many pages use (tabs, a table's
+controls, dialogs) is a feature like any other: one folder holding its CSS,
+JS, templates and any code, named for what people see
+([structure.md](structure.md#features-many-pages-use)).
+A feature is a feature; its name, not what it talks to, tells a reader where
+it is.
 *Why: one concept, one place.*
 
 **5. Features never call each other.** When one thing should follow another,
@@ -129,13 +134,18 @@ page-specific CSS and JS. A feature's view never renders another feature's
 view or a page template. A form belongs to the feature that handles its
 submission. When one feature's area holds another feature's form, the page
 renders that form and hands it in, ready-made, for the view to print in place.
-CSS and JS follow the same three owners: global frame assets sit with the
-layout, feature-specific assets sit in the feature folder, and page-specific
-assets sit in the page folder, loaded in that order (layout, then rendered
-features, then page) from `.css` and `.js` files rather than inline.
-**(checkable)**
+A view may also carry a class or data attribute another feature documents
+(`data-dialog`), for that feature's script to enhance. CSS and JS have three
+owners: the global layout (the frame and the base look of plain elements, at
+the root of `delivery/web/` or in `_layout/`), the feature folder, and the
+page folder, loaded in that order from `.css` and `.js` files rather than
+inline. A page never overrides a feature it places: it tweaks one only
+through the custom properties, modifier classes or data attributes that
+feature exposes. **(checkable)**
 *Why: every part of a screen has one owner, and the page template reads as a
-list of what is on the page.*
+list of what is on the page. A tweak through what a feature exposes keeps its
+look in one place, so changing the feature cannot break a page nobody
+opened.*
 
 Details: [structure.md](structure.md#pages).
 
@@ -153,7 +163,8 @@ in a group (`features/<group>/<use_case>/file`). A group is named for the area
 people look for, usually a screen or a menu entry. It is only a folder: it
 holds no code, the use case stays the owner, and features in one group still
 never call each other. Groups are optional; once a project uses them, every
-feature sits in one ([structure.md](structure.md#feature-groups)). Aim for
+feature sits in one, except a feature no single area owns (tabs), which
+sits beside the groups ([structure.md](structure.md#feature-groups)). Aim for
 files under 200 code lines; past 200 the check warns, and past 300 it fails.
 Code lines leave out blank lines and comments, so nobody deletes an
 explanation to pass. Past 200, split out any concept you can name; keep the
