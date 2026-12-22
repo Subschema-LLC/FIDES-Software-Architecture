@@ -84,6 +84,51 @@ src/
     wiring           # the only file that knows integrations exist
 ```
 
+### Another Example
+
+```
+src/
+   Delivery/
+           Web/
+              _Layout/
+                     Layout.php
+                     Layout.css
+                     Layout.js
+                     LayoutView.php
+              Dashboard/
+                     Dashboard.php
+                     Dashboard.css
+                     Dashboard.js
+                     DashboardView.php
+              Surveys/
+                     ...
+              OrganizationHierarchy/
+                     ...
+           Api/
+           Mcp/
+           Cli/
+   Entities/ 
+           User/
+           Meeting/
+           Enterprise/
+           Organization/
+           Department/
+           Team/
+           Participant/
+           SurveyQuestion/
+           SurveyAnswer/
+           SurveyPlan/
+   Features/
+           ManageSurveys/
+           ManageUsers/
+           ManageParticipants/
+           ManageOrganizations/
+           Login/
+           ManageAccount/
+   Integrations/
+   Shared/
+```
+
 Dependencies point one way. Delivery uses features, features use entities,
 integrations fulfill the contracts entities and shared declare, and only
 wiring sees integrations. Folder and file names stay flexible to match your
