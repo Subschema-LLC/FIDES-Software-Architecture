@@ -119,12 +119,25 @@ src/
            SurveyAnswer/
            SurveyPlan/
    Features/
-           ManageSurveys/
-           ManageUsers/
-           ManageParticipants/
-           ManageOrganizations/
-           Login/
-           ManageAccount/
+    Surveys/
+        CreateSurvey/
+            CreateSurvey.php
+        PublishSurvey/
+            PublishSurvey.php
+        SurveyPlans/
+            AssignMeetingPlan/
+                AssignMeetingPlan.php
+        SurveyReports/
+             TallySurveyAnswers/
+            TallySurveyAnswers.php
+    Users/
+        InviteUser/
+            InviteUser.php
+        DeactivateUser/
+            DeactivateUser.php
+    Account/
+        Login/
+            Login.php
    Integrations/
    Shared/
 ```
